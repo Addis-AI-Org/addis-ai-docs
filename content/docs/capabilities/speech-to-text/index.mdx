@@ -153,6 +153,7 @@ Stream microphone or PCM audio with `scribe.connect`. See [Connect live audio wi
 | Long audio up to three hours as a job, with progress (0.9.0, Turbo) | `scribe.transcribeLong({ audio, speakers, timestamps, requestId, onProgress })` | `scribe.transcribe_long(audio=..., speakers=..., timestamps=..., request_id=..., on_progress=...)` |
 | Drive a long-audio job step by step (0.9.0) | `scribe.jobs.upload(...)`, `scribe.jobs.create(...)`, `scribe.jobs.putPart(...)`, `scribe.jobs.complete(...)`, `scribe.jobs.status(...)`, `scribe.jobs.wait(...)` | `scribe.jobs.upload(...)`, `scribe.jobs.create(...)`, `scribe.jobs.put_part(...)`, `scribe.jobs.complete(...)`, `scribe.jobs.status(...)`, `scribe.jobs.wait(...)` |
 | Cancel a long-audio job (0.10.0) | `scribe.jobs.cancel(requestId)` | `scribe.jobs.cancel(request_id)` |
+| Expected words: find listed terms by sound (Python 0.16.0) | Not yet; send the [`vocabulary` field](#vocabulary) over HTTP | `scribe.transcribe(..., vocabulary=[...])` |
 
 HTTP defaults to Turbo and `1120ms` chunks; live sessions default to Turbo and `320ms` chunks (SDK 0.7.0 and the API share this default; older SDKs send Standard unless told otherwise). Either transport accepts `320ms` or `1120ms`. File uploads accept at most **95 MiB / one hour**, speaker labels included. WAV files are accepted at any sample rate and channel count (stereo is mixed down); an empty file returns HTTP 422 `INVALID_AUDIO`. For anything longer, up to **three hours**, send a [long-audio job](#long-audio). Socket frames accept at most two seconds each, and a live session up to **15 minutes** in total. `GET /api/v1/scribe` returns the current limits (`max_upload_bytes`, `max_upload_seconds`, `max_live_seconds`) and, in `languages`, the backends each language supports.
 
@@ -162,7 +163,7 @@ A long upload can take longer than a proxy keeps a request open. If the transcri
 
 Only the **final transcript** is billable. Partial events are provisional cumulative text and do not add separate charges. Character counts use UTF-16 code units, matching the existing STT wallet ledger. Read the current rate through `scribe.usage()`; confirmed completion includes the charged characters, rate, credits used, remaining balance, currency, and ledger record ID. Audio duration and model compute time are metrics, not the billing unit.
 
-Save a request ID before sending audio. The SDK disables automatic retries for paid uploads and ticket creation. If the response is interrupted or billing is pending, call `scribe.recover` with that ID and the same account's key. A completed replay returns its original settled result without another deduction. Use a new ID when changing audio, backend, chunk, or HTTP streaming settings. Accepted audio can still finish and be billed after a socket disconnect or when you stop reading an HTTP stream.
+Save a request ID before sending audio. The SDK disables automatic retries for paid uploads and ticket creation. If the response is interrupted or billing is pending, call `scribe.recover` with that ID and the same account's key. A completed replay returns its original settled result without another deduction. Use a new ID when changing audio, backend, chunk, vocabulary, or HTTP streaming settings. Accepted audio can still finish and be billed after a socket disconnect or when you stop reading an HTTP stream.
 
 Completed results remain recoverable for 24 hours; pending settlement remains recoverable. Recovery can report `IN_PROGRESS`, `BILLING_PENDING`, `REQUEST_INTERRUPTED`, or `NOT_FOUND`. Do not display a confirmed charge unless `usage.settled` is true. A request beyond your account's limit (10 file transcriptions or 3 live sessions at once), or one that finds the service at capacity, returns HTTP 429 with `Retry-After`. Changed inputs with a reused ID return HTTP 409.
 
@@ -434,6 +435,45 @@ curl 'https://api.addisassistant.com/api/v1/scribe/sessions' \
 ```
 
 The result carries `language` set to `fr` and `model` set to `addis-scribe-french-streaming`. For a long recording, add `language=fr` to the [long-audio job](#long-audio) request. In the `GET /api/v1/scribe` capabilities response, `languages.fr` lists the model, the backends `["turbo"]` and `speakers: false`.
+
+### Expected words (vocabulary) <NewBadge className="ml-2 align-middle" /> [#vocabulary]
+
+When your app waits for one of a known set of answers, such as a destination, a product name or a yes or no, send that set with the upload. Scribe still transcribes what it hears, then looks for your terms in it **by sound**, so a near miss finds the right term: `ካዛንችስ` finds `ካዛንቺስ`, `ኮሬ ኮንዶሚኒየም` finds `ቆሬ ኮንዶሚኒየም`, `ቦሊ` finds `ቦሌ`. It works for every Scribe language and costs nothing extra.
+
+Send the terms as a `vocabulary` form field next to `audio`, one term per line or separated by commas: up to **1,000 terms** of at most 64 characters each. Matches below `vocabulary_min_confidence` (query parameter, 0.5 to 1, default **0.7**) are left out.
+
+```bash
+curl 'https://api.addisassistant.com/api/v1/scribe/transcribe?request_id=ride-1042' \
+  -H "x-api-key: $ADDIS_AI_API_KEY" \
+  -F "audio=@destination.wav" \
+  -F $'vocabulary=ቦሌ\nካዛንቺስ\nቆሬ ኮንዶሚኒየም\nሳር ቤት'
+```
+
+```python
+result = client.scribe.transcribe(
+    audio=open("destination.wav", "rb"),
+    vocabulary=["ቦሌ", "ካዛንቺስ", "ቆሬ ኮንዶሚኒየም", "ሳር ቤት"],
+)
+for match in result["vocabulary"]["matches"]:
+    print(match["term"], match["heard"], match["confidence"])
+```
+
+The result keeps `text` exactly as heard (that is the billed transcript) and adds a `vocabulary` object:
+
+```json
+{
+  "text": "ወደ ካዛንችስ ወሰደኝ",
+  "vocabulary": {
+    "matches": [{ "term": "ካዛንቺስ", "heard": "ካዛንችስ", "confidence": 0.93 }],
+    "text": "ወደ ካዛንቺስ ወሰደኝ"
+  }
+}
+```
+
+- `matches`: each term found, in the order spoken, with what was `heard` and a `confidence` from 0 to 1. A term is only matched from the start of a word, so a short term is not found inside a longer word.
+- `vocabulary.text`: the transcript with each match written as its term.
+- Send a vocabulary only when you expect one of its terms. In ordinary speech, a list of short names can find a word that merely sounds close. When `confidence` is below about 0.9, ask the speaker to confirm ("Did you mean ካዛንቺስ?").
+- Uploads only: live sessions and long-audio jobs do not take a vocabulary yet. Two requests with the same `request_id` must send the same vocabulary.
 
 ### Timestamps and captions <NewBadge className="ml-2 align-middle" /> [#timestamps-and-captions]
 
