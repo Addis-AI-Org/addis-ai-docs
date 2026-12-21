@@ -60,8 +60,9 @@ test('chat docs use the Addis chat contract', () => {
     }
     assert.doesNotMatch(source, /googleapis|generativelanguage/i, `${path} shows a vendor file URL`);
     assert.doesNotMatch(source, /prompt_tokens_details|candidates_tokens_details|serviceTier|promptTokenCount/, `${path} documents vendor usage fields`);
-    // The `model` request field is ignored; examples must not imply a choice.
-    assert.doesNotMatch(source, /["']model["']\s*(=>|:)\s*["']/, `${path} sends a model field in a request example`);
+    // The chat `model` request field is ignored; examples must not imply a choice. Text-to-speech model IDs
+    // (`addis-voice-*`) are a real choice and are allowed.
+    assert.doesNotMatch(source, /["']model["']\s*(=>|:)\s*["'](?!addis-voice-)/, `${path} sends a model field in a request example`);
   }
   const reference = read('content/docs/api-reference/chat-generate.mdx');
   for (const reason of allowed) assert.match(reference, new RegExp(`"${reason}"`));

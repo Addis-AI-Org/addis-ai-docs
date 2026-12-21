@@ -16,6 +16,21 @@ icon: Megaphone
 </AnnouncementHero>
 
 <AnnouncementFeed>
+  <AnnouncementItem label="Text-to-Speech" title="Addis Voice 2.5 Turbo for Amharic" isNew>
+    From December 21, Addis Voice 2.5 Turbo generates **Amharic** speech with lower latency.
+    Send `model: "addis-voice-2.5-turbo"` with `language: "am"` and one of 18 Amharic voices,
+    such as `am-hamen`, to `voice.generate` or an estimate. Turbo costs **6 ETB per generated
+    minute**, 1 ETB more than Addis Voices 2 (`addis-voice-2`, still the default). Without
+    `model`, nothing changes. If turbo is briefly unavailable, `addis-voice-2` serves the
+    request at the standard price, and the response's `model` field says which model ran.
+    New model versions get new IDs, and a model is retired only with at least three months'
+    notice. SDK 0.16.0 adds `model` to `voice.generate`, `voice.estimate` and `voices.list`.
+
+    <AnnouncementLink href="/docs/capabilities/text-to-speech#addis-voice-25-turbo">
+      Use Addis Voice 2.5 Turbo
+    </AnnouncementLink>
+  </AnnouncementItem>
+
   <AnnouncementItem label="Speech-to-Text" title="Addis Scribe transcribes French" isNew>
     From November 15, Addis Scribe transcribes **French**, next to English. Add `language=fr` to an
     upload or a long-audio job, or `"language": "fr"` to a live session. Word timestamps, SRT and VTT

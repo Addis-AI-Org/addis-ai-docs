@@ -9,9 +9,22 @@ import { VoiceCatalog } from '@/components/voice-catalog';
 
 Addis Voices 2 turns Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama and Wolaytta text into durable audio clips. It is billed by generated duration at **5 ETB per minute**. Use `voice.generate` for completed clips in every language, or follow [Streaming text-to-speech](/docs/capabilities/text-to-speech/streaming) for HTTP streams and persistent WebSocket sessions in every one of these languages.
 
+For lower latency in Amharic, send `model: "addis-voice-2.5-turbo"` to use [Addis Voice 2.5 Turbo](#addis-voice-25-turbo) at **6 ETB per minute**. Without `model`, requests use Addis Voices 2 (`addis-voice-2`) exactly as before. See [Models](#models).
+
 <Callout type="warn" title="Maintaining a Voice 1 integration?">
 The original Text-to-Speech API is deprecated and hidden from the primary navigation. [Open the Legacy Text-to-Speech guide →](/docs/capabilities/text-to-speech-legacy)
 </Callout>
+
+## Models [#models]
+
+Choose a model per request with the optional `model` field. Without it, requests use `addis-voice-2`.
+
+| Model ID | Name | Languages | Price | Status |
+| --- | --- | --- | --- | --- |
+| `addis-voice-2` (default) | Addis Voices 2 | Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama and Wolaytta | **5 ETB per minute** | Available |
+| `addis-voice-2.5-turbo` | Addis Voice 2.5 Turbo | Amharic | **6 ETB per minute** | Available |
+
+The default model never changes silently: a new version gets a new model ID, and a model is retired only with at least three months' notice.
 
 ## Discover voices
 
@@ -51,6 +64,7 @@ The catalog is dynamic. Filter for the requested language and store only IDs cur
 | Gender | `gender` | `gender` | `female` or `male` |
 | Search | `search` | `search` | Name, ID, descriptor, style, or tag text |
 | Include unavailable voices | `includeUnavailable` | `include_unavailable` | `false` by default |
+| Model | `model` | `model` | `addis-voice-2.5-turbo` lists only the [Addis Voice 2.5 Turbo](#addis-voice-25-turbo) voices |
 
 ### Browse current voice IDs
 
@@ -388,6 +402,59 @@ curl --location "$(jq -r '.data.audio_url' voice.json)" \
 
 The cURL example requires `jq`. A generation response contains clip metadata and a signed `audio_url`. A first response may also include an audio data URL; an idempotent replay can omit that inline field, so use the signed URL or SDK file helper.
 
+Generations and estimates also take an optional `model`: `addis-voice-2` (the default) or `addis-voice-2.5-turbo` ([Addis Voice 2.5 Turbo](#addis-voice-25-turbo), Amharic only). The response's `model` field and the `X-Addis-Model` header name the model that generated the clip.
+
+## Addis Voice 2.5 Turbo <NewBadge className="ml-2 align-middle" /> [#addis-voice-25-turbo]
+
+Addis Voice 2.5 Turbo (`addis-voice-2.5-turbo`) generates Amharic speech with lower latency, at **6 ETB per minute**: the Addis Voices 2 price plus 1 ETB.
+
+Turbo works with `language: "am"` and these 18 voices: `am-hamen`, `am-simon`, `am-yohanes-calm`, `am-tesfa`, `am-muaz`, `am-roba`, `am-nejat`, `am-loza`, `am-nahom`, `am-amanuel`, `am-kaleb`, `am-dawit`, `am-meron`, `am-makda`, `am-feven`, `am-melat`, `am-dibora` and `am-sara`. An unknown model, another language or another voice returns `422 INVALID_REQUEST`. List the turbo voices with `GET /api/v1/voice/voices?model=addis-voice-2.5-turbo`.
+
+<Tabs items={['Node.js', 'Python', 'cURL']} groupId="integration-language">
+  <Tab>
+```ts
+const clip = await addis.voice.generate({
+  text: "ሰላም፣ ይህ የአዲስ ድምፅ ሙከራ ነው።",
+  voiceId: "am-hamen",
+  language: "am",
+  model: "addis-voice-2.5-turbo",
+});
+
+console.log(clip.model); // the model that generated the clip
+```
+  </Tab>
+  <Tab>
+```python
+clip = addis.voice.generate(
+    text="ሰላም፣ ይህ የአዲስ ድምፅ ሙከራ ነው።",
+    voice_id="am-hamen",
+    language="am",
+    model="addis-voice-2.5-turbo",
+)
+
+print(clip.model)  # the model that generated the clip
+```
+  </Tab>
+  <Tab>
+```bash
+curl https://api.addisassistant.com/api/v1/voice/generations \
+  -H "x-api-key: $ADDIS_API_KEY" \
+  -H "content-type: application/json" \
+  -d '{
+    "text":"ሰላም፣ ይህ የአዲስ ድምፅ ሙከራ ነው።",
+    "voice_id":"am-hamen",
+    "language":"am",
+    "model":"addis-voice-2.5-turbo"
+  }'
+```
+  </Tab>
+</Tabs>
+
+- **Which model ran.** If turbo is briefly unavailable, `addis-voice-2` serves the request and it is billed at the standard price. The response's `model` field and the `X-Addis-Model` header say which model was used.
+- **Estimates.** Send the same `model` to `voice.estimate` (`POST /api/v1/voice/estimate`) to see the turbo price before generating.
+- **Generations only for now.** Turbo applies to `voice.generate` and `POST /api/v1/voice/generations`. [Streaming](/docs/capabilities/text-to-speech/streaming) and the [Realtime API](/docs/capabilities/realtime) use `addis-voice-2`.
+- **Nothing changes without it.** Omitting `model` gives Addis Voices 2, as before. The SDK field needs Node.js or Python SDK 0.16.0 or later.
+
 ## Batch generation
 
 Send up to 10,000 text-to-speech requests in one batch. Batches run off-peak, every batch finishes within 24 hours, and only finished requests are billed, at **2.5 ETB per generated minute**, half the Voices 2 list price. Batches accept Amharic (`am`), Afaan Oromo (`om`), Tigrinya (`ti`), Swahili (`sw`), Hausa (`ha`), Sidama (`sid`) and Wolaytta (`wal`) with the same voices as `voice.generate`. Each request's voice ID must match its language; the SDK rejects any other language, or a voice ID from another language, before uploading. Swahili, Hausa, Sidama and Wolaytta need SDK 0.13.0 or later.
@@ -507,7 +574,7 @@ curl -X DELETE https://api.addisassistant.com/api/v1/voice/clips/CLIP_ID \
   </Tab>
 </Tabs>
 
-Addis Voices 2 usage is billed at **5 ETB per generated minute**. Use the estimate before generation when a user must approve spend, and use the usage response to display current ETB balance and total spend.
+Addis Voices 2 usage is billed at **5 ETB per generated minute**, and Addis Voice 2.5 Turbo at **6 ETB per generated minute**. Use the estimate before generation when a user must approve spend, and use the usage response to display current ETB balance and total spend.
 
 ## Errors
 
@@ -577,7 +644,8 @@ Addis Voices 2 uses the same Addis AI API key as the legacy API, so no credentia
 | Voice selection | Language selects the legacy engine | Query the [voice catalog](#discover-voices), preview an available voice, then send its exact ID |
 | Response | Base64 WAV JSON or a legacy audio stream | Durable clip metadata and a signed `audio_url`; [HTTP and WebSocket streaming](/docs/capabilities/text-to-speech/streaming) are also available |
 | SDK | `legacy.audio.generate()` or `legacy.audio.stream()` | `voice.generate()`, `voices.list()`, estimates, usage, and clip management |
-| Pricing | Existing Voice 1 account pricing remains unchanged | **5 ETB per generated minute**, with a pre-generation estimate |
+| Model | One engine per language | Optional `model`: `addis-voice-2` (default) or `addis-voice-2.5-turbo` for [Addis Voice 2.5 Turbo](#addis-voice-25-turbo) in Amharic |
+| Pricing | Existing Voice 1 account pricing remains unchanged | **5 ETB per generated minute** (turbo: 6 ETB), with a pre-generation estimate |
 
 For a new integration, follow [Generate and save a clip](#generate-and-save-a-clip). Existing applications can keep using the complete [Legacy Text-to-Speech guide](/docs/capabilities/text-to-speech-legacy) while migrating one use case at a time. Review [Pricing](/docs/platform/pricing) before switching production traffic.
 

@@ -530,7 +530,9 @@ test('uses current platform routes and consistent release terminology', () => {
     .join('\n');
 
   assert.doesNotMatch(docsText, /platform\.addisassistant\.com/);
-  assert.doesNotMatch(docsText, /Addis Voice 2/);
+  // "Addis Voices 2" is the standard tier; "Addis Voice 2.5 Turbo" is the only product named "Addis Voice".
+  assert.doesNotMatch(docsText, /Addis Voice 2(?!\.5 Turbo)/);
+  assert.match(docsText, /Addis Voice 2\.5 Turbo/);
   assert.doesNotMatch(docsText, /Legacy Text to Speech/);
   assert.match(docsText, /Addis Voices 2/);
   assert.match(docsText, /Legacy Text-to-Speech/);
