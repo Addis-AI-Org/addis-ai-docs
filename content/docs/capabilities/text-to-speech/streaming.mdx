@@ -26,6 +26,8 @@ Use **HTTP** for individual requests or **WebSockets** for successive turns on o
 
 Streaming and real-time sessions are available in all seven Voices 2 languages: Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama and Wolaytta. Swahili needs SDK 0.13.0 or later; Hausa, Sidama and Wolaytta need SDK 0.14.0 or later in `voice.stream` and `realtime.connect`.
 
+Streaming and real-time sessions use Addis Voices 2 (`addis-voice-2`). [Addis Voice 2.5 Turbo](/docs/capabilities/text-to-speech#addis-voice-25-turbo) (`addis-voice-2.5-turbo`) applies to completed generations with `voice.generate` for now.
+
 Fetch the current catalog with `voices.list({ language: "ti" })` in Node.js or `voices.list(language="ti")` in Python. Select an available voice whose language matches the request. The examples below use Berhane (`ti-berhane`, `ti`); use Hamen (`am-hamen`, `am`), Bikila (`om-bikila`, `om`), Rashid (`sw-rashid`, `sw`), Mustapha (`ha-mustapha`, `ha`), Tigist (`sid-tigist`, `sid`) or Tona (`wal-tona`, `wal`) in the same calls for the other languages.
 
 ```bash

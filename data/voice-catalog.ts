@@ -193,7 +193,7 @@ export const voiceCatalog = [
     language: 'om',
     gender: 'male',
     style: 'News',
-    sample: `${CDN_BASE}/om-bikila-v3.mp3`,
+    sample: `${CDN_BASE}/om-bikila-v4.mp3`,
   },
   {
     id: 'om-ayyaantuu',
@@ -202,7 +202,7 @@ export const voiceCatalog = [
     language: 'om',
     gender: 'female',
     style: 'News',
-    sample: `${CDN_BASE}/om-ayyaantuu-v3.mp3`,
+    sample: `${CDN_BASE}/om-ayyaantuu-v4.mp3`,
   },
   {
     id: 'om-leensaa',
