@@ -680,7 +680,7 @@ In SDK 0.6.0, `toSrt`/`toVtt` and `to_srt`/`to_vtt` add the same speaker labels 
 
 **Limits**
 
-- Speaker labels need `backend=turbo`. With Standard the API returns HTTP 422 `INVALID_REQUEST`; with `stream=true` it also returns HTTP 422. For live sessions see [live speaker labels](/docs/capabilities/speech-to-text/live#live-speaker-labels-preview).
+- Speaker labels need `backend=turbo`. With Standard the API returns HTTP 422 `INVALID_REQUEST`; with `stream=true` it also returns HTTP 422. Live sessions have their own `speakers` option, described in [live transcription](/docs/capabilities/speech-to-text/live).
 - `scribe.capabilities()` lists the backends that support speaker labels and the most speakers Scribe will separate in one file (currently 8).
 - There is no extra charge. Billing stays per transcribed character.
 - A request ID is tied to its settings. Replaying the same ID with a different `speakers` value returns HTTP 409; use a new ID.
