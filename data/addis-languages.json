@@ -40,7 +40,7 @@
       "name": "Swahili",
       "native": "Kiswahili",
       "scribe": true,
-      "scribe_speakers": false,
+      "scribe_speakers": true,
       "scribe_backends": [
         "turbo"
       ],
@@ -95,7 +95,7 @@
       "name": "French",
       "native": "Français",
       "scribe": true,
-      "scribe_speakers": false,
+      "scribe_speakers": true,
       "scribe_backends": [
         "turbo"
       ],

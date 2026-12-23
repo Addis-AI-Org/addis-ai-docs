@@ -306,14 +306,14 @@ Tigrinya with `backend=standard` returns HTTP 422 `INVALID_REQUEST`. In the `GET
 
 ### Hausa, Sidama, Wolaytta and Swahili <NewBadge className="ml-2 align-middle" /> [#hausa-sidama-wolaytta-swahili]
 
-Scribe also transcribes **Hausa** (`ha`), **Sidama** (`sid`), **Wolaytta** (`wal`) and **Swahili** (`sw`). It is the same API with the same `language` parameter: uploads, live sessions, word timestamps, SRT and VTT captions and long-audio jobs all work in these languages, with the same limits and the same price per character as Amharic. Speaker labels work in Hausa, Sidama and Wolaytta, not in Swahili. All four run on **Turbo** only.
+Scribe also transcribes **Hausa** (`ha`), **Sidama** (`sid`), **Wolaytta** (`wal`) and **Swahili** (`sw`). It is the same API with the same `language` parameter: uploads, live sessions, word timestamps, speaker labels, SRT and VTT captions and long-audio jobs all work in these languages, with the same limits and the same price per character as Amharic. All four run on **Turbo** only.
 
 | Language | `language` | `model` in responses | Speaker labels | Text |
 | --- | --- | --- | --- | --- |
 | Hausa | `ha` | `addis-scribe-hausa-streaming` | Yes | Lowercase, no punctuation, with the Hausa letters ɓ, ɗ and ƙ |
 | Sidama | `sid` | `addis-scribe-sidama-streaming` | Yes | Lowercase, no punctuation; an apostrophe marks the glottal stop |
 | Wolaytta | `wal` | `addis-scribe-wolaytta-streaming` | Yes | Lowercase, no punctuation; an apostrophe marks the glottal stop |
-| Swahili | `sw` | `addis-scribe-swahili-streaming` | No | Capital letters, punctuation, and numbers as digits |
+| Swahili | `sw` | `addis-scribe-swahili-streaming` | Yes | Capital letters, punctuation, and numbers as digits |
 
 Everything else works as for Afaan Oromo and Tigrinya: `320ms` and `1120ms` chunks, uploads up to 95 MB and one hour, live sessions up to 15 minutes, newline-delimited streaming with `stream=true`, and long-audio jobs.
 
@@ -332,8 +332,8 @@ curl 'https://api.addisassistant.com/api/v1/scribe/transcribe?language=sid&speak
   -F 'audio=@interview.wav' \
   -o captions.srt
 
-# Swahili captions (Swahili has no speaker labels, so leave out speakers)
-curl 'https://api.addisassistant.com/api/v1/scribe/transcribe?language=sw&format=vtt&request_id=my-swahili-3' \
+# Swahili captions with speaker labels
+curl 'https://api.addisassistant.com/api/v1/scribe/transcribe?language=sw&speakers=true&format=vtt&request_id=my-swahili-3' \
   -H "x-api-key: $ADDIS_API_KEY" \
   -F 'audio=@swahili.wav' \
   -o captions.vtt
@@ -363,7 +363,7 @@ curl 'https://api.addisassistant.com/api/v1/scribe/sessions' \
 
 For a long recording, add the code to the [long-audio job](#long-audio) request, for example `POST /api/v1/scribe/jobs?language=sid&request_id=my-sidama-meeting-1&speakers=true`. For a job sent in parts, put `"language": "sid"` in the JSON body of the declaration, or in its query string; both are accepted, and the body wins if they differ.
 
-Any of these languages with `backend=standard` returns HTTP 422 `INVALID_REQUEST`. In the `GET /api/v1/scribe` capabilities response, `languages.ha`, `languages.sid`, `languages.wal` and `languages.sw` list each model, the backends `["turbo"]` and `speakers` (`false` for Swahili); see the table under [Afaan Oromo](#afaan-oromo).
+Any of these languages with `backend=standard` returns HTTP 422 `INVALID_REQUEST`. In the `GET /api/v1/scribe` capabilities response, `languages.ha`, `languages.sid`, `languages.wal` and `languages.sw` list each model, the backends `["turbo"]` and `speakers: true`; see the table under [Afaan Oromo](#afaan-oromo).
 
 #### Hausa [#hausa]
 
@@ -407,11 +407,11 @@ The result carries `language` set to `en` and `model` set to `addis-scribe-engli
 
 ### French <NewBadge className="ml-2 align-middle" /> [#french]
 
-Next to English, Scribe also transcribes **French** (`fr`). It is the same API with the same `language` parameter: uploads, live sessions, word timestamps, SRT and VTT captions and long-audio jobs all work, with the same limits and the same price per character as Amharic. French has no speaker labels, so leave out `speakers`. French runs on **Turbo** only; `backend=standard` returns HTTP 422 `INVALID_REQUEST`.
+Next to English, Scribe also transcribes **French** (`fr`). It is the same API with the same `language` parameter: uploads, live sessions, word timestamps, speaker labels, SRT and VTT captions and long-audio jobs all work, with the same limits and the same price per character as Amharic. French runs on **Turbo** only; `backend=standard` returns HTTP 422 `INVALID_REQUEST`.
 
 | Language | `language` | `model` in responses | Speaker labels |
 | --- | --- | --- | --- |
-| French | `fr` | `addis-scribe-french-streaming` | No |
+| French | `fr` | `addis-scribe-french-streaming` | Yes |
 
 **Price.** French is billed at the same per-character rate as Amharic. It is written in the Latin alphabet, which takes about twice as many characters as Amharic for the same speech, so a minute of French costs about twice as much as a minute of Amharic.
 
@@ -420,8 +420,8 @@ curl 'https://api.addisassistant.com/api/v1/scribe/transcribe?language=fr&reques
   -H "x-api-key: $ADDIS_API_KEY" \
   -F 'audio=@meeting.wav'
 
-# French captions (French has no speaker labels, so leave out speakers)
-curl 'https://api.addisassistant.com/api/v1/scribe/transcribe?language=fr&format=vtt&request_id=my-french-2' \
+# French captions with speaker labels
+curl 'https://api.addisassistant.com/api/v1/scribe/transcribe?language=fr&speakers=true&format=vtt&request_id=my-french-2' \
   -H "x-api-key: $ADDIS_API_KEY" \
   -F 'audio=@french.wav' \
   -o captions.vtt
@@ -433,7 +433,7 @@ curl 'https://api.addisassistant.com/api/v1/scribe/sessions' \
   -d '{"language": "fr", "backend": "turbo", "chunk": "320ms", "request_id": "my-french-live-1"}'
 ```
 
-The result carries `language` set to `fr` and `model` set to `addis-scribe-french-streaming`. For a long recording, add `language=fr` to the [long-audio job](#long-audio) request. In the `GET /api/v1/scribe` capabilities response, `languages.fr` lists the model, the backends `["turbo"]` and `speakers: false`.
+The result carries `language` set to `fr` and `model` set to `addis-scribe-french-streaming`. For a long recording, add `language=fr` to the [long-audio job](#long-audio) request. In the `GET /api/v1/scribe` capabilities response, `languages.fr` lists the model, the backends `["turbo"]` and `speakers: true`.
 
 ### Timestamps and captions <NewBadge className="ml-2 align-middle" /> [#timestamps-and-captions]
 
