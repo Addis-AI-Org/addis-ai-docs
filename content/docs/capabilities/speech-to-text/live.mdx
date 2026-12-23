@@ -18,7 +18,7 @@ Connect to the returned `data.websocket_url`. Send `{"type":"session.authenticat
 
 ### Live Afaan Oromo
 
-Add `"language": "om"` to the session body to transcribe **Afaan Oromo**. Leave it out, or send `"am"`, for Amharic. Oromo runs on Turbo only: with `"backend":"standard"` the request fails with `422 INVALID_REQUEST`, and a language other than `am`, `om`, `ti`, `ha`, `sid`, `wal` or `sw` returns `422 UNSUPPORTED_LANGUAGE`. Everything after the ticket, including the WebSocket frames, events and the live speaker labels below, works the same.
+Add `"language": "om"` to the session body to transcribe **Afaan Oromo**. Leave it out, or send `"am"`, for Amharic. Oromo runs on Turbo only: with `"backend":"standard"` the request fails with `422 INVALID_REQUEST`, and a language other than `am`, `om`, `ti`, `ha`, `sid`, `wal`, `sw`, `en` or `fr` returns `422 UNSUPPORTED_LANGUAGE`. Everything after the ticket, including the WebSocket frames, events and the live speaker labels below, works the same.
 
 ```json
 {"language":"om","backend":"turbo","chunk":"320ms","request_id":"my-oromo-live-1"}
@@ -38,7 +38,7 @@ With SDK 0.12.0 or later, pass `language: "ti"` to `scribe.connect` or `createSe
 
 ### Live Hausa, Sidama, Wolaytta and Swahili
 
-Add `"language": "ha"` (Hausa), `"sid"` (Sidama), `"wal"` (Wolaytta) or `"sw"` (Swahili) to the session body. All four run on Turbo only: with `"backend":"standard"` the request fails with `422 INVALID_REQUEST`. Everything after the ticket, including the WebSocket frames and events, works the same. The live speaker labels below work in Hausa, Sidama and Wolaytta; Swahili has no speaker labels, so leave out `speakers` for `"sw"`.
+Add `"language": "ha"` (Hausa), `"sid"` (Sidama), `"wal"` (Wolaytta) or `"sw"` (Swahili) to the session body. All four run on Turbo only: with `"backend":"standard"` the request fails with `422 INVALID_REQUEST`. Everything after the ticket, including the WebSocket frames, events and the live speaker labels below, works the same.
 
 ```json
 {"language":"ha","backend":"turbo","chunk":"320ms","request_id":"my-hausa-live-1"}
@@ -48,7 +48,7 @@ With SDK 0.13.0 or later, pass `language: "ha"` (or `"sid"`, `"wal"`, `"sw"`) to
 
 ### Live English and French
 
-Add `"language": "en"` (English) or `"language": "fr"` (French) to the session body. Both run on Turbo only. Live speaker labels work in English as below, not in French.
+Add `"language": "en"` (English) or `"language": "fr"` (French) to the session body. Both run on Turbo only. The live speaker labels below work in both.
 
 ```json
 {"language":"en","backend":"turbo","chunk":"320ms","request_id":"my-english-live-1"}

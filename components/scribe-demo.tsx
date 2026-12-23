@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DemoNavigation } from '@/components/demo-navigation';
 import { Captions, Check, Copy, Download, FileAudio, Loader2, Mic, Square, Users, Zap } from 'lucide-react';
 import { startPlaygroundRun } from '@/lib/analytics';
-import { SCRIBE_API, SCRIBE_LANGUAGES, appendLiveSegments, hasSpeakerLabels, authHeaders, pcm16, readJson, readTranscriptStream, segmentAt, sessionBody, speakerTurns, toSrt, toVtt, uploadQuery, validateSocketUrl, wordsBySegment, wrapCaption, type Backend, type ScribeLanguage, type ScribeLiveSegment, type ScribeResult, type ScribeSegment, type ScribeWord } from '@/lib/scribe-client';
+import { SCRIBE_API, SCRIBE_LANGUAGES, appendLiveSegments, authHeaders, pcm16, readJson, readTranscriptStream, segmentAt, sessionBody, speakerTurns, toSrt, toVtt, uploadQuery, validateSocketUrl, wordsBySegment, wrapCaption, type Backend, type ScribeLanguage, type ScribeLiveSegment, type ScribeResult, type ScribeSegment, type ScribeWord } from '@/lib/scribe-client';
 
 type Phase = 'idle' | 'connecting' | 'recording' | 'processing';
 type Runtime = { socket?: WebSocket; context?: AudioContext; stream?: MediaStream; source?: MediaStreamAudioSourceNode; node?: AudioWorkletNode; mute?: GainNode; timer?: ReturnType<typeof setTimeout>; deadline?: ReturnType<typeof setTimeout>; cancelled: boolean; flushed?: () => void };
@@ -63,14 +63,11 @@ export function ScribeDemo({ fullPage = false }: { fullPage?: boolean }) {
   const runtime = useRef<Runtime>({ cancelled: false });
   const mounted = useRef(true);
   const busy = phase !== 'idle';
-  // Swahili and French have no speaker labels, so both Label speakers boxes are off and disabled for it.
-  const speakersOffered = hasSpeakerLabels(language);
   // Speaker labels ride on word timestamps and are Turbo only, so they pin the backend to Turbo while on.
-  const labelSpeakers = timestamps && speakers && speakersOffered;
-  const labelLiveSpeakers = liveSpeakers && speakersOffered;
+  const labelSpeakers = timestamps && speakers;
   // Every language but Amharic is transcribed on Turbo only, so it pins the backend too.
   const turboOnlyLanguage = language !== 'am';
-  const pinTurbo = labelSpeakers || labelLiveSpeakers || turboOnlyLanguage;
+  const pinTurbo = labelSpeakers || liveSpeakers || turboOnlyLanguage;
 
   const stopAudio = (rt: Runtime) => {
     clearTimeout(rt.timer);
@@ -150,7 +147,7 @@ export function ScribeDemo({ fullPage = false }: { fullPage?: boolean }) {
     const playground = startPlaygroundRun('stt_live_websocket');
     try {
       const { headers, id } = startRequest();
-      if (labelLiveSpeakers) setLiveSegments([]);
+      if (liveSpeakers) setLiveSegments([]);
       cleanup(rt); rt = { cancelled: false }; runtime.current = rt;
       setPhase('connecting'); setStatus('Opening your microphone and creating a scoped session…');
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone access requires HTTPS and a supported browser.');
@@ -161,7 +158,7 @@ export function ScribeDemo({ fullPage = false }: { fullPage?: boolean }) {
       if (rt.context.sampleRate !== 16000) throw new Error('This browser cannot capture at 16 kHz. Upload an audio file instead.');
       await rt.context.audioWorklet.addModule('/scribe-pcm-worklet.js');
       await rt.context.resume();
-      const ticket = await readJson(await playground.fetch(`${SCRIBE_API}/sessions`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(sessionBody({ backend, language, requestId: id, speakers: labelLiveSpeakers })), cache: 'no-store' }));
+      const ticket = await readJson(await playground.fetch(`${SCRIBE_API}/sessions`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(sessionBody({ backend, language, requestId: id, speakers: liveSpeakers })), cache: 'no-store' }));
       if (rt.cancelled || !mounted.current) { stopAudio(rt); return; }
       const socket = new WebSocket(validateSocketUrl(ticket.websocket_url)); rt.socket = socket;
       rt.deadline = setTimeout(() => {
@@ -245,16 +242,16 @@ export function ScribeDemo({ fullPage = false }: { fullPage?: boolean }) {
           </fieldset>
           <div className="space-y-3">
             <button type="button" className={`${button} w-full bg-fd-primary text-fd-primary-foreground`} disabled={(busy && phase !== 'recording') || !credential.trim()} onClick={phase === 'recording' ? finishRecording : record}>{phase === 'recording' ? <><Square className="size-4" />Finish recording</> : <><Mic className="size-4" />Record live</>}</button>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={labelLiveSpeakers} disabled={busy || !speakersOffered} aria-describedby="scribe-live-speakers-hint" onChange={e => { setLiveSpeakers(e.target.checked); if (e.target.checked) setBackend('turbo'); }} /><Users aria-hidden="true" className="size-4" />Label speakers</label>
-            <p id="scribe-live-speakers-hint" className="text-xs leading-5 text-fd-muted-foreground">{!speakersOffered ? `Speaker labels are not available in ${SCRIBE_LANGUAGES[language]}.` : labelLiveSpeakers ? 'Preview: lines are labelled after each pause. Best with two people; upload group recordings. Uses Turbo.' : 'Marks who said what as Speaker 1, 2… (not names). Uses Turbo.'}</p>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={liveSpeakers} disabled={busy} aria-describedby="scribe-live-speakers-hint" onChange={e => { setLiveSpeakers(e.target.checked); if (e.target.checked) setBackend('turbo'); }} /><Users aria-hidden="true" className="size-4" />Label speakers</label>
+            <p id="scribe-live-speakers-hint" className="text-xs leading-5 text-fd-muted-foreground">{liveSpeakers ? 'Preview: lines are labelled after each pause. Best with two people; upload group recordings. Uses Turbo.' : 'Marks who said what as Speaker 1, 2… (not names). Uses Turbo.'}</p>
             <p className="text-xs text-fd-muted-foreground">Up to 15 minutes.</p>
           </div>
           <div className="space-y-3 border-t border-fd-border pt-5">
             <label htmlFor="scribe-file" className="flex items-center gap-2 text-sm font-medium"><FileAudio className="size-4" />Upload audio</label>
             <input id="scribe-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg,.flac" disabled={busy} onChange={e => { setFile(e.target.files?.[0] ?? null); setCaptionFile(null); }} className={`${control} file:mr-3 file:rounded file:border-0 file:bg-fd-secondary file:px-2 file:py-1 file:text-fd-foreground`} />
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={timestamps} disabled={busy} aria-describedby="scribe-timestamps-hint" onChange={e => { setTimestamps(e.target.checked); if (e.target.checked) setUploadStream(false); }} />Word timestamps and captions</label>
-            {timestamps && <label className="ml-6 flex items-center gap-2 text-sm"><input type="checkbox" checked={speakers && speakersOffered} disabled={busy || !speakersOffered} aria-describedby="scribe-speakers-hint" onChange={e => { setSpeakers(e.target.checked); if (e.target.checked) setBackend('turbo'); }} /><Users aria-hidden="true" className="size-4" />Label speakers</label>}
-            {timestamps && <p id="scribe-speakers-hint" className="ml-6 text-xs leading-5 text-fd-muted-foreground">{speakersOffered ? 'Marks who said what as Speaker 1, 2… (not names). Uses Turbo.' : `Speaker labels are not available in ${SCRIBE_LANGUAGES[language]}.`}</p>}
+            {timestamps && <label className="ml-6 flex items-center gap-2 text-sm"><input type="checkbox" checked={speakers} disabled={busy} aria-describedby="scribe-speakers-hint" onChange={e => { setSpeakers(e.target.checked); if (e.target.checked) setBackend('turbo'); }} /><Users aria-hidden="true" className="size-4" />Label speakers</label>}
+            {timestamps && <p id="scribe-speakers-hint" className="ml-6 text-xs leading-5 text-fd-muted-foreground">Marks who said what as Speaker 1, 2… (not names). Uses Turbo.</p>}
             <label className={`flex items-center gap-2 text-sm ${timestamps ? 'text-fd-muted-foreground' : ''}`}><input type="checkbox" checked={uploadStream && !timestamps} disabled={busy || timestamps} aria-describedby="scribe-timestamps-hint" onChange={e => setUploadStream(e.target.checked)} />Show partial text after upload</label>
             <p id="scribe-timestamps-hint" className="text-xs leading-5 text-fd-muted-foreground">{timestamps ? 'Timestamps return the full result at once, so partial text is off. Turn timestamps off to see partial text.' : 'Turn on timestamps to play the file with synced captions and download SRT or VTT.'} Live recording returns text only unless Label speakers is on above.</p>
             <button type="button" className={`${button} w-full`} disabled={busy || !file || !credential.trim()} onClick={upload}>{phase === 'processing' && <Loader2 className="size-4 animate-spin" />}Transcribe file</button>

@@ -3,10 +3,6 @@ export type Backend = 'standard' | 'turbo';
 /** `am` (Amharic) is the API default and is never sent; every other language runs on Turbo only. */
 export type ScribeLanguage = 'am' | 'om' | 'ti' | 'ha' | 'sid' | 'wal' | 'sw' | 'en' | 'fr';
 export const SCRIBE_LANGUAGES: Record<ScribeLanguage, string> = { am: 'Amharic', om: 'Afaan Oromo', ti: 'Tigrinya', ha: 'Hausa', sid: 'Sidama', wal: 'Wolaytta', sw: 'Swahili', en: 'English', fr: 'French' };
-/** Speaker labels are offered in every Scribe language except Swahili and French (`languages.sw.speakers` and `languages.fr.speakers` are false). */
-export function hasSpeakerLabels(language: ScribeLanguage): boolean {
-  return language !== 'sw' && language !== 'fr';
-}
 export type ScribeResult = {
   text: string; request_id: string; backend: Backend; seconds: number; compute_ms: number;
   /** Results in languages other than Amharic carry `language` (e.g. "om", "ha") and that language's model id. */
@@ -116,19 +112,18 @@ export function effectiveBackend(backend: Backend, language: ScribeLanguage, nee
   return language !== 'am' || needsTurbo ? 'turbo' : backend;
 }
 
-/** Query for POST /transcribe. Amharic requests stay exactly as before: `language` is added only for other languages. Swahili and French never ask for speakers. */
+/** Query for POST /transcribe. Amharic requests stay exactly as before: `language` is added only for other languages. */
 export function uploadQuery(options: { backend: Backend; language: ScribeLanguage; stream: boolean; requestId: string; timestamps: boolean; speakers: boolean }): URLSearchParams {
-  const speakers = options.speakers && hasSpeakerLabels(options.language);
-  const query = new URLSearchParams({ backend: effectiveBackend(options.backend, options.language, speakers), chunk: '1120ms', stream: String(options.stream), request_id: options.requestId });
+  const query = new URLSearchParams({ backend: effectiveBackend(options.backend, options.language, options.speakers), chunk: '1120ms', stream: String(options.stream), request_id: options.requestId });
   if (options.timestamps) query.set('timestamps', 'word');
-  if (speakers) query.set('speakers', 'true');
+  if (options.speakers) query.set('speakers', 'true');
   if (options.language !== 'am') query.set('language', options.language);
   return query;
 }
 
-/** JSON body for POST /sessions. Amharic sessions stay exactly as before: `language` is added only for other languages. Swahili and French never ask for speakers. */
+/** JSON body for POST /sessions. Amharic sessions stay exactly as before: `language` is added only for other languages. */
 export function sessionBody(options: { backend: Backend; language: ScribeLanguage; requestId: string; speakers: boolean }): Record<string, string | boolean> {
-  const body: Record<string, string | boolean> = options.speakers && hasSpeakerLabels(options.language)
+  const body: Record<string, string | boolean> = options.speakers
     ? { backend: 'turbo', chunk: '320ms', request_id: options.requestId, speakers: true }
     : { backend: effectiveBackend(options.backend, options.language), chunk: '320ms', request_id: options.requestId };
   if (options.language !== 'am') body.language = options.language;
