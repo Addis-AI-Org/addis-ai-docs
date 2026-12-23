@@ -153,6 +153,34 @@ socket.onmessage = ({ data }) => {
 };
 ```
 
+With SDK 0.17.0 or later, pass `speakers` to `scribe.connect` or `createSession` and read the same events:
+
+<Tabs items={['Node.js', 'Python']}>
+  <Tab value="Node.js">
+    ```ts
+    const live = await addis.scribe.connect({ speakers: true, requestId: ulid() });
+    // send audio as above, then:
+    for await (const event of live) {
+      if (event.type === "transcript.segment") {
+        for (const line of event.segments) console.log(`Speaker ${line.speaker ?? "?"}: ${line.text}`);
+      }
+    }
+    console.log(toSrt(live.completion!)); // captions with speakers
+    ```
+  </Tab>
+  <Tab value="Python">
+    ```python
+    with addis.scribe.connect(speakers=True, request_id=ulid()) as live:
+        # send audio as above, then:
+        for event in live:
+            if event["type"] == "transcript.segment":
+                for line in event["segments"]:
+                    print(f"Speaker {line['speaker'] or '?'}: {line['text']}")
+        print(to_srt(live.completion))  # captions with speakers
+    ```
+  </Tab>
+</Tabs>
+
 Live labels are a preview. Each line is usually labelled within half a second of the pause (median under 0.1 s for two people, about 0.4 s for groups). On two-person conversations they closely match labels from transcribing the whole file. With three or more people, voices are confused more often, so for group recordings upload the file with `speakers=true` instead. Sessions last up to 15 minutes and label up to 8 speakers.
 
 
