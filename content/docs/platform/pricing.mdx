@@ -15,7 +15,7 @@ Until the end of **November 12, 2026** (East Africa Time), Addis Voices 2 is **2
 | Capability | Billing unit | Price |
 | :--- | :--- | :--- |
 | **Addis Voices 2** | Generated audio | **5 ETB / minute** |
-| **Addis Voice 2.5 Turbo** (Amharic) | Generated audio | **6 ETB / minute** |
+| **Addis Voice 2.5 Turbo** (Amharic, Afaan Oromo and Tigrinya) | Generated audio | **6 ETB / minute** |
 | **Text Generation & Translation (Input)** | Input tokens | **0.3 ETB / 1,000 tokens** |
 | **Text Generation & Translation (Output)** | Output tokens | **0.8 ETB / 1,000 tokens** |
 | **Speech to Text** | Transcribed output | **3.5 ETB / 1,000 characters** |
@@ -26,7 +26,7 @@ Speech to Text (Addis Scribe) charges the same per-character rate for Amharic, A
 
 Addis Voices 2 charges the same per-minute rate in every voice language: Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama and Wolaytta.
 
-[Addis Voice 2.5 Turbo](/docs/capabilities/text-to-speech#addis-voice-25-turbo) (`model: "addis-voice-2.5-turbo"`, Amharic only) costs the Addis Voices 2 rate plus 1 ETB per minute of generated audio: **6 ETB / minute**. If turbo is briefly unavailable and `addis-voice-2` serves the request, it is billed at the standard rate. The response's `model` field says which model was used.
+[Addis Voice 2.5 Turbo](/docs/capabilities/text-to-speech#addis-voice-25-turbo) (`model: "addis-voice-2.5-turbo"`, Amharic, Afaan Oromo and Tigrinya) costs the Addis Voices 2 rate plus 1 ETB per minute of generated audio: **6 ETB / minute**. If turbo is briefly unavailable and `addis-voice-2` serves the request, it is billed at the standard rate. The response's `model` field says which model was used.
 
 <Callout type="info" title="Addis Voices 2 estimates">
 Use `voice.estimate` before generation when a user must approve spend. The estimate reports the expected duration, billable duration, cost, balance, currency, and whether generation can proceed.

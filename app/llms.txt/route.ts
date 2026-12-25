@@ -21,7 +21,7 @@ export function GET() {
 
 API and SDK documentation for Addis AI: speech-to-text (Addis Scribe) and text-to-speech (Addis Voices 2) in Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama and Wolaytta, with streamed and real-time speech in all seven; speech-to-text in English and French too; text generation, translation and realtime voice in Amharic, Afaan Oromo and Tigrinya. Developer platform: https://addisassistant.com. Company site: https://addisai.ch. Full text of every page: ${SITE_URL}/llms-full.txt
 
-Newest speech model: Addis Voice 2.5 Turbo (\`addis-voice-2.5-turbo\`), lower-latency Amharic text-to-speech with 18 voices, at 6 ETB per generated minute. Send it as \`model\` with \`language: "am"\`: ${SITE_URL}/docs/capabilities/text-to-speech#addis-voice-25-turbo
+Newest speech model: Addis Voice 2.5 Turbo (\`addis-voice-2.5-turbo\`), lower-latency text-to-speech in Amharic, Afaan Oromo and Tigrinya, at 6 ETB per generated minute. Send it as \`model\` with \`language\` \`"am"\`, \`"om"\` or \`"ti"\`: ${SITE_URL}/docs/capabilities/text-to-speech#addis-voice-25-turbo
 
 ## Pages
 
