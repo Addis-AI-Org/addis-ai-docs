@@ -198,6 +198,23 @@ test('Scribe language lists match the Scribe languages', async () => {
   for (const lang of scribeLanguages) assert.equal(SCRIBE_LANGUAGES[lang], languageName(lang));
 });
 
+test('the Translation page lists every voice language plus English, in every pair', () => {
+  const page = read('content/docs/capabilities/translation.mdx');
+  const languages = [...voiceLanguages, 'en'];
+  const pairs = languages.flatMap((a, i) => languages.slice(i + 1).map((b) => `${languageName(a)} ↔ ${languageName(b)}`));
+  assert.deepEqual([...page.matchAll(/>([^<>]+ ↔ [^<>]+)<\/code>/g)].map((match) => match[1]), pairs);
+  assert.ok(page.includes(`All ${pairs.length * 2} source-to-target language combinations`));
+  const parameters = tableRows(section(page, '#### Available Parameters'));
+  for (const name of ['Source language', 'Target language']) {
+    const required = parameters.find((row) => row[0] === name)[4];
+    assert.deepEqual([...required.matchAll(/`([a-z]+)`/g)].map((match) => match[1]), languages, name);
+  }
+  for (const label of ['Input', 'Output']) {
+    const list = page.match(new RegExp(`${label} language code \\(([^)]*)\\)`))[1];
+    assert.deepEqual([...list.matchAll(/"([a-z]+)"/g)].map((match) => match[1]), languages, label);
+  }
+});
+
 test('retired voices are never listed or linked', () => {
   const published = [...walk('content'), ...walk('data'), ...walk('components'), ...walk('app'), ...walk('lib'), ...walk('public')]
     .filter((path) => path !== 'data/addis-languages.json' && /\.(mdx?|json|tsx?|mjs|js|html|txt)$/.test(path));

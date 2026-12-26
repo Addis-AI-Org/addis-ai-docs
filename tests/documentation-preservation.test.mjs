@@ -348,13 +348,9 @@ test('corrects capability page descriptions, terminology, and title badges', () 
 
   assert.match(speechToText, /^title: Speech-to-Text$/m);
   assert.match(speechToText, /^description: Transcribe Amharic, Afaan Oromo, Tigrinya, Hausa, Sidama, Wolaytta, Swahili, English and French audio into text\.$/m);
-  assert.match(translation, /^description: Translate text between Amharic, Afaan Oromo, Tigrinya, and English\.$/m);
-  assert.match(translation, /The Translation API supports bidirectional translation between Amharic \(`am`\), Afaan Oromo \(`om`\), Tigrinya \(`ti`\), and English \(`en`\)\. All twelve source-to-target language combinations are available through the REST API and official SDKs\./);
+  assert.match(translation, /^description: Translate text between Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama, Wolaytta, and English\.$/m);
+  assert.match(translation, /The Translation API supports bidirectional translation between Amharic \(`am`\), Afaan Oromo \(`om`\), Tigrinya \(`ti`\), Swahili \(`sw`\), Hausa \(`ha`\), Sidama \(`sid`\), Wolaytta \(`wal`\), and English \(`en`\)\. All 56 source-to-target language combinations are available through the REST API and official SDKs\./);
   assert.match(translation, /Supported language pairs/);
-  assert.match(translation, /Amharic ↔ Afaan Oromo/);
-  assert.match(translation, /Amharic ↔ English/);
-  assert.match(translation, /Afaan Oromo ↔ English/);
-  assert.match(translation, /Tigrinya ↔ English/);
   assert.match(voiceCatalog, /label: 'Tigrinya'/);
   assert.doesNotMatch(visibleDocs, /Afan Oromo/);
   assert.doesNotMatch(translation, /Triangular Support|High-accuracy neural machine translation/);
