@@ -1,6 +1,6 @@
 ---
 title: Translation
-description: Translate text between Amharic, Afaan Oromo, Tigrinya, and English.
+description: Translate text between Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama, Wolaytta, and English.
 icon: Languages
 ---
 
@@ -10,7 +10,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 import { Globe, RefreshCw, BookA, ShieldCheck } from 'lucide-react';
 
 
-The Translation API supports bidirectional translation between Amharic (`am`), Afaan Oromo (`om`), Tigrinya (`ti`), and English (`en`). All twelve source-to-target language combinations are available through the REST API and official SDKs.
+The Translation API supports bidirectional translation between Amharic (`am`), Afaan Oromo (`om`), Tigrinya (`ti`), Swahili (`sw`), Hausa (`ha`), Sidama (`sid`), Wolaytta (`wal`), and English (`en`). All 56 source-to-target language combinations are available through the REST API and official SDKs.
 ## Use Cases
 
 <div className="addis-offset-shell addis-grid grid-cols-1 md:grid-cols-3 mb-10">
@@ -47,7 +47,7 @@ The Translation API supports bidirectional translation between Amharic (`am`), A
 ## Usage Guide
 
 ### Basic Translation
-Translate text between any of the supported languages (`am`, `om`, `ti`, `en`).
+Translate text between any of the supported languages (`am`, `om`, `ti`, `sw`, `ha`, `sid`, `wal`, `en`).
 
 <Tabs items={['Node.js', 'Python', 'cURL']}>
   <Tab value="Node.js">
@@ -97,10 +97,14 @@ Translate text between any of the supported languages (`am`, `om`, `ti`, `en`).
 | Value | Node.js | Python | REST | Required |
 | :--- | :--- | :--- | :--- | :--- |
 | Text to translate | `text` | `text` | `text` | Yes |
-| Source language | `from` | `source` | `source_language` | Yes: `am`, `om`, `ti`, or `en` |
-| Target language | `to` | `target` | `target_language` | Yes: `am`, `om`, `ti`, or `en` |
+| Source language | `from` | `source` | `source_language` | Yes: `am`, `om`, `ti`, `sw`, `ha`, `sid`, `wal`, or `en` |
+| Target language | `to` | `target` | `target_language` | Yes: `am`, `om`, `ti`, `sw`, `ha`, `sid`, `wal`, or `en` |
 
-Source and target must be different. Translation is supported in both directions between Amharic, Afaan Oromo, Tigrinya, and English.
+Source and target must be different. Translation is supported in both directions between Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama, Wolaytta, and English.
+
+<Callout type="info">
+  The TypeScript types in the Node.js SDK list `am`, `om`, `ti`, and `en` for now. Requests in Swahili, Hausa, Sidama, and Wolaytta work, but TypeScript reports a type error on those codes, so cast the value (for example, `to: "sw" as any`) or call the REST API.
+</Callout>
 
 ---
 
@@ -116,12 +120,12 @@ Source and target must be different. Translation is supported in both directions
       required: true
     },
     'source_language': {
-      description: 'Input language code ("am", "om", "en").',
+      description: 'Input language code ("am", "om", "ti", "sw", "ha", "sid", "wal", "en").',
       type: 'string',
       required: true
     },
     'target_language': {
-      description: 'Output language code ("am", "om", "en").',
+      description: 'Output language code ("am", "om", "ti", "sw", "ha", "sid", "wal", "en").',
       type: 'string',
       required: true
     }
@@ -211,11 +215,33 @@ Ensure the highest quality translations with these guidelines.
 </div>
 <div className="flex flex-wrap gap-2">
 <code className="bg-fd-secondary px-2 py-1 rounded text-xs">Amharic ↔ Afaan Oromo</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Amharic ↔ Tigrinya</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Amharic ↔ Swahili</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Amharic ↔ Hausa</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Amharic ↔ Sidama</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Amharic ↔ Wolaytta</code>
 <code className="bg-fd-secondary px-2 py-1 rounded text-xs">Amharic ↔ English</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Afaan Oromo ↔ Tigrinya</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Afaan Oromo ↔ Swahili</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Afaan Oromo ↔ Hausa</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Afaan Oromo ↔ Sidama</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Afaan Oromo ↔ Wolaytta</code>
 <code className="bg-fd-secondary px-2 py-1 rounded text-xs">Afaan Oromo ↔ English</code>
-<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Tigrinya ↔ Amharic</code>
-<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Tigrinya ↔ Afaan Oromo</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Tigrinya ↔ Swahili</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Tigrinya ↔ Hausa</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Tigrinya ↔ Sidama</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Tigrinya ↔ Wolaytta</code>
 <code className="bg-fd-secondary px-2 py-1 rounded text-xs">Tigrinya ↔ English</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Swahili ↔ Hausa</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Swahili ↔ Sidama</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Swahili ↔ Wolaytta</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Swahili ↔ English</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Hausa ↔ Sidama</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Hausa ↔ Wolaytta</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Hausa ↔ English</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Sidama ↔ Wolaytta</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Sidama ↔ English</code>
+<code className="bg-fd-secondary px-2 py-1 rounded text-xs">Wolaytta ↔ English</code>
 </div>
 </div>
 </div>
