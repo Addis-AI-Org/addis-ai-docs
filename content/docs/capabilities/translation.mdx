@@ -6,7 +6,6 @@ icon: Languages
 
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import { TypeTable } from 'fumadocs-ui/components/type-table';
-import { Callout } from 'fumadocs-ui/components/callout';
 import { Globe, RefreshCw, BookA, ShieldCheck } from 'lucide-react';
 
 
@@ -101,10 +100,6 @@ Translate text between any of the supported languages (`am`, `om`, `ti`, `sw`, `
 | Target language | `to` | `target` | `target_language` | Yes: `am`, `om`, `ti`, `sw`, `ha`, `sid`, `wal`, or `en` |
 
 Source and target must be different. Translation is supported in both directions between Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama, Wolaytta, and English.
-
-<Callout type="info">
-  The TypeScript types in the Node.js SDK list `am`, `om`, `ti`, and `en` for now. Requests in Swahili, Hausa, Sidama, and Wolaytta work, but TypeScript reports a type error on those codes, so cast the value (for example, `to: "sw" as any`) or call the REST API.
-</Callout>
 
 ---
 
