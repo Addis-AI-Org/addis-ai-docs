@@ -10,7 +10,7 @@ import { NewBadge } from '@/components/docs';
 
 Addis Voices 2 turns Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama and Wolaytta text into durable audio clips. It is billed by generated duration at **5 ETB per minute**. Use `voice.generate` for completed clips in every language, or follow [Streaming text-to-speech](/docs/capabilities/text-to-speech/streaming) for HTTP streams and persistent WebSocket sessions in every one of these languages.
 
-For lower latency in Amharic, send `model: "addis-voice-2.5-turbo"` to use [Addis Voice 2.5 Turbo](#addis-voice-25-turbo) at **6 ETB per minute**. Without `model`, requests use Addis Voices 2 (`addis-voice-2`) exactly as before. See [Models](#models).
+For lower latency in Amharic, Afaan Oromo or Tigrinya, send `model: "addis-voice-2.5-turbo"` to use [Addis Voice 2.5 Turbo](#addis-voice-25-turbo) at **6 ETB per minute**. Without `model`, requests use Addis Voices 2 (`addis-voice-2`) exactly as before. See [Models](#models).
 
 <Callout type="warn" title="Maintaining a Voice 1 integration?">
 The original Text-to-Speech API is deprecated and hidden from the primary navigation. [Open the Legacy Text-to-Speech guide →](/docs/capabilities/text-to-speech-legacy)
@@ -23,7 +23,7 @@ Choose a model per request with the optional `model` field. Without it, requests
 | Model ID | Name | Languages | Price | Status |
 | --- | --- | --- | --- | --- |
 | `addis-voice-2` (default) | Addis Voices 2 | Amharic, Afaan Oromo, Tigrinya, Swahili, Hausa, Sidama and Wolaytta | **5 ETB per minute** | Available |
-| `addis-voice-2.5-turbo` | Addis Voice 2.5 Turbo | Amharic | **6 ETB per minute** | Available |
+| `addis-voice-2.5-turbo` | Addis Voice 2.5 Turbo | Amharic, Afaan Oromo and Tigrinya | **6 ETB per minute** | Available |
 
 The default model never changes silently: a new version gets a new model ID, and a model is retired only with at least three months' notice.
 
@@ -403,13 +403,19 @@ curl --location "$(jq -r '.data.audio_url' voice.json)" \
 
 The cURL example requires `jq`. A generation response contains clip metadata and a signed `audio_url`. A first response may also include an audio data URL; an idempotent replay can omit that inline field, so use the signed URL or SDK file helper.
 
-Generations and estimates also take an optional `model`: `addis-voice-2` (the default) or `addis-voice-2.5-turbo` ([Addis Voice 2.5 Turbo](#addis-voice-25-turbo), Amharic only). The response's `model` field and the `X-Addis-Model` header name the model that generated the clip.
+Generations and estimates also take an optional `model`: `addis-voice-2` (the default) or `addis-voice-2.5-turbo` ([Addis Voice 2.5 Turbo](#addis-voice-25-turbo), in Amharic, Afaan Oromo and Tigrinya). The response's `model` field and the `X-Addis-Model` header name the model that generated the clip.
 
 ## Addis Voice 2.5 Turbo <NewBadge className="ml-2 align-middle" /> [#addis-voice-25-turbo]
 
-Addis Voice 2.5 Turbo (`addis-voice-2.5-turbo`) generates Amharic speech with lower latency, at **6 ETB per minute**: the Addis Voices 2 price plus 1 ETB.
+Addis Voice 2.5 Turbo (`addis-voice-2.5-turbo`) generates Amharic, Afaan Oromo and Tigrinya speech with lower latency, at **6 ETB per minute**: the Addis Voices 2 price plus 1 ETB.
 
-Turbo works with `language: "am"` and these 18 voices: `am-hamen`, `am-simon`, `am-yohanes-calm`, `am-tesfa`, `am-muaz`, `am-roba`, `am-nejat`, `am-loza`, `am-nahom`, `am-amanuel`, `am-kaleb`, `am-dawit`, `am-meron`, `am-makda`, `am-feven`, `am-melat`, `am-dibora` and `am-sara`. An unknown model, another language or another voice returns `422 INVALID_REQUEST`. List the turbo voices with `GET /api/v1/voice/voices?model=addis-voice-2.5-turbo`.
+Turbo works with these voices:
+
+- **Amharic** (`language: "am"`): `am-hamen`, `am-simon`, `am-yohanes-calm`, `am-tesfa`, `am-muaz`, `am-roba`, `am-nejat`, `am-loza`, `am-nahom`, `am-amanuel`, `am-kaleb`, `am-dawit`, `am-meron`, `am-makda`, `am-feven`, `am-melat`, `am-dibora` and `am-sara`
+- **Afaan Oromo** (`language: "om"`): `om-hawi`, `om-leensaa`, `om-ebba`, `om-bikila`, `om-diriba`, `om-chala`, `om-ayyaantuu`, `om-leta` and `om-obse`
+- **Tigrinya** (`language: "ti"`): `ti-yonas`, `ti-luwam`, `ti-tesfay`, `ti-haile`, `ti-mebrahtu`, `ti-goitom`, `ti-yemane`, `ti-teklay`, `ti-haben`, `ti-rahel`, `ti-berhane`, `ti-danait`, `ti-filimon`, `ti-senait`, `ti-abraha`, `ti-gebrehiwot` and `ti-hagos`
+
+An unknown model, another language or another voice returns `422 INVALID_REQUEST`. List the turbo voices with `GET /api/v1/voice/voices?model=addis-voice-2.5-turbo`, and add `&language=om` for one language.
 
 <Tabs items={['Node.js', 'Python', 'cURL']} groupId="integration-language">
   <Tab>
@@ -645,7 +651,7 @@ Addis Voices 2 uses the same Addis AI API key as the legacy API, so no credentia
 | Voice selection | Language selects the legacy engine | Query the [voice catalog](#discover-voices), preview an available voice, then send its exact ID |
 | Response | Base64 WAV JSON or a legacy audio stream | Durable clip metadata and a signed `audio_url`; [HTTP and WebSocket streaming](/docs/capabilities/text-to-speech/streaming) are also available |
 | SDK | `legacy.audio.generate()` or `legacy.audio.stream()` | `voice.generate()`, `voices.list()`, estimates, usage, and clip management |
-| Model | One engine per language | Optional `model`: `addis-voice-2` (default) or `addis-voice-2.5-turbo` for [Addis Voice 2.5 Turbo](#addis-voice-25-turbo) in Amharic |
+| Model | One engine per language | Optional `model`: `addis-voice-2` (default) or `addis-voice-2.5-turbo` for [Addis Voice 2.5 Turbo](#addis-voice-25-turbo) in Amharic, Afaan Oromo and Tigrinya |
 | Pricing | Existing Voice 1 account pricing remains unchanged | **5 ETB per generated minute** (turbo: 6 ETB), with a pre-generation estimate |
 
 For a new integration, follow [Generate and save a clip](#generate-and-save-a-clip). Existing applications can keep using the complete [Legacy Text-to-Speech guide](/docs/capabilities/text-to-speech-legacy) while migrating one use case at a time. Review [Pricing](/docs/platform/pricing) before switching production traffic.
